@@ -1,11 +1,183 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Projeto - Portifolio</title>
+    <title>Controle de Portfólio</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            height: 100vh;
+            background-color: #f5f5f5;
+        }
+
+        .menu {
+            width: 220px;
+            background: linear-gradient(to bottom, #F2BBC9, #D98299, #D96281);
+            padding: 20px;
+            box-sizing: border-box;
+            color: white;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+        }
+
+        .menu h2 { text-align: center; font-size: 1.2rem; border-bottom: 1px solid rgba(255,255,255,0.3); padding-bottom: 10px; }
+        .menu ul { list-style: none; padding: 0; }
+        .menu li { margin: 10px 0; cursor: pointer; padding: 12px; border-radius: 8px; transition: background 0.3s; font-weight: bold; }
+        .menu li:hover { background: rgba(255, 255, 255, 0.2); }
+
+        .content { flex: 1; padding: 30px; overflow-y: auto; }
+
+        .aluno-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 8px;
+            align-items: center;
+            background: white;
+            padding: 8px;
+            border-radius: 5px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .aluno-row span { width: 30px; font-size: 0.8rem; color: #888; }
+        .input-nome { flex: 2; padding: 8px; border: 1px solid #ddd; border-radius: 4px; background-color: #f9f9f9; }
+        .input-link { flex: 3; padding: 8px; border: 1px solid #ddd; border-radius: 4px; color: #0066cc; }
+        
+        .btn-open { 
+            padding: 8px; 
+            background: #D96281; 
+            color: white; 
+            border: none; 
+            border-radius: 4px; 
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 0.8rem;
+        }
+
+        .save-button {
+            margin-top: 20px;
+            padding: 12px 25px;
+            background-color: #2c3e50;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        h2 { color: #D96281; }
+    </style>
 </head>
 <body>
-    
+    <div class="menu">
+        <h2>Turmas</h2>
+        <ul>
+            <li onclick="mostrarTurma('1A')">1ªA</li>
+            <li onclick="mostrarTurma('1B')">1ªB</li>
+            <li onclick="mostrarTurma('2A')">2ªA</li>
+            <li onclick="mostrarTurma('3A')">3ªA</li>
+        </ul>
+    </div>
+
+    <div class="content" id="content">
+        <h2>Bem-vindo</h2>
+        <p>Selecione uma turma ao lado para visualizar os alunos e links.</p>
+    </div>
+
+    <script>
+        // Banco de dados inicial
+        const dadosIniciais = {
+            "1A": [
+                "ADRIEL MATHEUS MARTINS GAMAS", "ANNA LUIZA GARCIA TARDIM", "BIANCA HELOISE GONÇALVES", "BRUNO SAMUELL PRIETO", "CASSIANE LETÍCIA DE OLIVEIRA DO NASCIMENTO", "FABIO NUNES TROMBINI", "GABRIEL GARCIA MACHADO", "GABRIEL HENRIQUE DOS SANTOS ARAUJO", "GABRIEL MARCELO CASTANHARI DA SILVA", "GEOVANNA COSTA DE OLIVEIRA", "GEOVANNA GABRIELLE DE ANDRADE", "GUILHERME APARECIDO DE MEDEIROS", "GUSTAVO MACIEL BRUZ DE OLIVEIRA", "THOMAS LARSSON DE SOUZA", "IASMIM LOPES AVELINO DOS SANTOS", "JÉSSICA GABRIELI MARTINS", "JOÃO PEDRO DE OLIVEIRA ALVES", "KAUÃ ALEXANDRE DE ANDRADE FERREIRA", "LEONARDO DA SILVA FERNANDES", "LINCOLN BATISTA RODRIGUES", "LOHANNA NAYARA GEDOZ BARRIOS", "LUAN HENRIQUE TASSI DE OLIVEIRA", "LUANN HENRIQUE NANTES", "MARIA EDUARDA SANTOS GODOY", "MARIA GABRIELA DO NASCIMENTO DE OLIVEIRA", "MATHEUS AUGUSTO FERREIRA DA SILVA", "MATHEUS DIAS MOYSÉS", "NICOLAS GRANUCCI BELLANÇON", "PAULO MIGUEL MATIAS DE SOUZA", "PEDRO CASSIANO RUIZ DA SILVA", "PEDRO HENRIQUE DA SILVA BEGALLI", "SOPHIA DE CASSIA DA SILVA TRINDADE", "TIAGO CARDOSO RODRIGUES", "EMILY KAUANE DE OLIVEIRA FERREIRA"
+            ].map(nome => ({nome, link: ''})),
+            "1B": [
+                "ANA BEATRIZ RODRIGUES", "ANA KAROLINA PEREIRA MIGUEL", "BENJAMIM LOPES MOREIRA DE ALMEIDA", "ENZO GABRIEL ORTIZ MUNIZ MENCK", "ÉRICK LEMES CASSITTA", "GABRIEL MELLO SILVA", "IGOR GABRIEL BISPO DA SILVA", "ISABELLA LUANA NASCIMENTO DE OLIVEIRA", "JOSÉ MARIO ROSSI DA ROSA", "JULIA BEATRIZ DE SOUZA ROCHA ROSSETTI", "JULIA NOGUEIRA DE OLIVEIRA", "KEVIN OSCAR BELIERA", "LORENA VITÓRIA DE LIMA DA SILVA", "LUCAS DA SILVA DE BARROS", "MARIA LUISA MESSI PAVANELI", "MATHEUS HUMBERTO LAUREANO GASPARINI", "MAYCON FERNANDO FIGUEIREDO JÚNIOR", "MIGUEL COELHO AMARO ANTUNES", "PABLO DANIEL MORAIS DA SILVA DE SOUSA", "RAFAEL SILVA DE OLIVEIRA JUNIOR", "RONALDY KEIVISON MARQUES FERREIRA", "SAMUEL WILLIAN DA SILVA DOS SANTOS", "STEPHANY AGATA LIMA FARIAS", "TEYLLON MATHEUS GONÇALVES BORGES", "VICTOR HUGO LIMA GUIMARÃES", "VITOR GABRIEL PEREIRA DOS SANTOS", "VÍTOR PEREIRA DA SILVA", "YAGO GABRIEL INACIO DA SILVA", "YASMIN EMANUELLA DOS SANTOS ROMUALDO", "LUCAS GABRIEL DE MENDONÇA ROSA"
+            ].map(nome => ({nome, link: ''})),
+            "2A": [
+                "ARTHUR ALVES DE OLIVEIRA PEREZ", "DAIMAR SARAY FLORES LOPEZ", "GABRIELA GROMANN LINO PEREIRA", "GABRIEL GONÇALVES PARRON ALVAREZ", "GEREMY FRANCISCO MANZOL MARIN", "HENRIQUE FERREIRA DOS REIS", "JOÃO VITOR FERREIRA ALVES", "JÚLIA BERGAMASCO DA SILVA", "LUCAS GALVÃO LEMES", "MIGUEL ANTUNES PAMPLONA", "MIGUEL BATISTA DA SILVA DURSO", "MIGUEL SANCHES DE PAULA RODRIGUES", "PABLO MIGUEL RAMOS PADILHA", "RAFAEL HENRIQUE DE AGUIAR GARCIA", "RAFAEL PEREIRA MIGUEL", "RYAN FILIPE COLANZI", "SARAH IMPERES FARIAS", "THIAGO AUGUSTO MATIAS DE SOUZA", "VITÓRIA BALBINO CRESPO", "MARIA EDUARDA SILVA DOS SANTOS"
+            ].map(nome => ({nome, link: ''})),
+            "3A": [
+                {nome: "ALIFER GABRIEL DA SILVA DELAROZA", link: "https://alifer2211.github.io/site.links/site.html?authuser=0"},
+                {nome: "ANDREY SALGUEIRO", link: "https://andrey123salgueiro.github.io/Portifolio2026/portifolio.html"},
+                {nome: "AUGUSTO CÉSAR FERNANDES TERTO", link: "https://augusto324hs.github.io/portifo-lio.html/index2.html?authuser=0"},
+                {nome: "DAYELLENN FERNANDA DE LIMA XAVIER DE SOUZA", link: "https://dayday-13.github.io/portfolio/index.html?authuser=0"},
+                {nome: "ENZO GABRIEL ROSANELI ALDAVIS", link: "https://enzo2628aldavis.github.io/Portifolio2k26/?authuser=0"},
+                {nome: "EUDSON FELIPE BARBOSA DA SILVA", link: "https://eudsonj.github.io/portifolio/portifolio.html?authuser=0"},
+                {nome: "GABRIEL EDUARDO FRACHETA DE SOUZA", link: "https://fracheta.github.io/inicio/index.html?authuser=0"},
+                {nome: "HENRIQUE NEGRI ASCENCIO", link: "https://henriquenegriascencio.github.io/Lobby-de-links-terceir-o/?authuser=0"},
+                {nome: "HUBERT PRADO RAMOS", link: "https://portifolio2026-dx4tmgfrvcekpzg8vs22ku.streamlit.app/?authuser=0"},
+                {nome: "ISABELA SUSUKI HONORIO", link: "https://isasusuki.github.io/portifolio/index.html?authuser=0"},
+                {nome: "ISABELLA CARDOSO DOS SANTOS", link: "https://bellaa27.github.io/link/index.html?authuser=0"},
+                {nome: "ISABELLY BEATRIZ NUNES ROSA", link: "https://isahbeatriz.github.io/portifolio-2026/?authuser=0"},
+                {nome: "ISABELLY RAMOS DOS SANTOS", link: "https://isabellyrss.github.io/TodosOsSITESS/index.html?authuser=0"},
+                {nome: "IZZAK ALVES DAVID", link: ""},
+                {nome: "JOÃO HENRIQUE HULALA BARNABÉ", link: ""},
+                {nome: "JOÃO PAULO FERREIRA DE ARAÚJO", link: "https://joaopaulo746.github.io/Paginas/index.html?authuser=0"},
+                {nome: "JOÃO PEDRO GONÇALVES DE OLIVEIRA", link: "https://robinho1512.github.io/todos.os.trabalhos/index.html?authuser=0"},
+                {nome: "KAUÃ GABRIEL MORETÃO DA SILVA", link: "https://kaua090123.github.io/Aura/?authuser=0"},
+                {nome: "KETHLEN CAROLINE GONÇALVES BENEDITO DA SILVA", link: "https://kethlencarolinegoncalvesbeneditosilva.github.io/portifolio-ket/portifolio.html?authuser=0"},
+                {nome: "LARISSA DE SOUZA BARBOSA DOS SANTOS", link: "https://larissacamargo-hash.github.io/repositorio-de-atividade/index.html?authuser=0"},
+                {nome: "MARCOS MOACIR PITTA WALGER", link: "https://armasem15.github.io/repositorio-de-atividades/site.html?authuser=0"},
+                {nome: "MARIA CLARA MOISES DE MORAES", link: ""},
+                {nome: "MARIA EDUARDA BASSANI VIANA", link: ""},
+                {nome: "MARIA RITA ALVES PEREIRA", link: ""},
+                {nome: "MIGUEL BESPALHOK DE SOUZA", link: "https://miguel09231309.github.io/site.links/site_links.html?authuser=0"},
+                {nome: "NICOLLY CAROLINE SANTOS RIBEIRO", link: "https://nicolly1265.github.io/TodosOsSites/index.html?authuser=0"},
+                {nome: "PÉROLA FONTANA CORCHOG", link: "https://perolafontana011.github.io/Portif-lio-2026/portif%C3%B3lio.html?authuser=0"},
+                {nome: "RICARDO SUREK CORBAXO", link: "https://binza575.github.io/portifolio/paginas.html?authuser=0"},
+                {nome: "ROGÉRIO ALEXANDRE CARVALHO DOS SANTOS", link: "https://rogerio123384.github.io/inicio/index.html?authuser=0"},
+                {nome: "SUSANA CIRQUEIRA TUASCO", link: "https://susihh.github.io/portfolio----2026/index.html?authuser=0"},
+                {nome: "VINICIUS VICTOR BENETTI LOURENÇO", link: "https://salivamolhada.github.io/Pagina-de-exercicios/index.html?authuser=0"},
+                {nome: "WESLEY ROBERTO AIRES ROZZI", link: "https://lightning133.github.io/repositorio/?authuser=0"}
+            ]
+        };
+
+        function mostrarTurma(turma) {
+            const content = document.getElementById('content');
+            content.innerHTML = `<h2>Turma ${turma}</h2>`;
+            
+            const header = document.createElement('div');
+            header.className = 'aluno-row';
+            header.style.background = 'transparent'; header.style.fontWeight = 'bold';
+            header.innerHTML = `<span>#</span><div style="flex:2">Nome</div><div style="flex:3">Link do Portfólio</div><div style="width:50px">Ação</div>`;
+            content.appendChild(header);
+
+            // Tenta pegar do LocalStorage, se não existir, usa o banco fixo
+            let dadosAlunos = JSON.parse(localStorage.getItem(turma)) || dadosIniciais[turma];
+
+            dadosAlunos.forEach((aluno, i) => {
+                const row = document.createElement('div');
+                row.className = 'aluno-row';
+                row.innerHTML = `
+                    <span>${i + 1}</span>
+                    <input type="text" class="input-nome" value="${aluno.nome}" readonly>
+                    <input type="url" class="input-link" placeholder="https://..." value="${aluno.link}">
+                    ${aluno.link ? `<a href="${aluno.link}" target="_blank" class="btn-open">Abrir</a>` : `<div style="width:50px"></div>`}
+                `;
+                content.appendChild(row);
+            });
+
+            const saveBtn = document.createElement('button');
+            saveBtn.textContent = 'Salvar Alterações desta Turma';
+            saveBtn.className = 'save-button';
+            saveBtn.onclick = () => salvarAlunos(turma);
+            content.appendChild(saveBtn);
+        }
+
+        function salvarAlunos(turma) {
+            const rows = document.querySelectorAll('.aluno-row:not(:first-child)');
+            const listaParaSalvar = [];
+
+            rows.forEach(row => {
+                const nome = row.querySelector('.input-nome').value;
+                const link = row.querySelector('.input-link').value;
+                listaParaSalvar.push({ nome: nome, link: link });
+            });
+
+            localStorage.setItem(turma, JSON.stringify(listaParaSalvar));
+            alert(`Dados da turma ${turma} salvos! Recarregue a turma para atualizar os botões de abrir.`);
+            mostrarTurma(turma); // Atualiza a tela
+        }
+    </script>
 </body>
 </html>
